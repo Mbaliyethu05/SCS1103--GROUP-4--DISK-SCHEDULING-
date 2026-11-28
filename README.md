@@ -82,6 +82,15 @@ https://ftp.pdl.cmu.edu/pub/datasets/Baleen24/
    Present the findings through the research report,
    GitHub repository and group presentation.
 ## Development tools
+
+The project uses the following tools:
+
+- Python 3 - Programming language.
+- Visual Studio Code - Development environment.
+- Pandas - Data preparation and processing.
+- Matplotlib - Graphs and visualisation.
+- GitHub - Version control and collaboration.
+
 ## System process
 The simulator follows this process:
 
