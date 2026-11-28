@@ -44,3 +44,35 @@ This project focuses on three algorithms:
 - SCAN: Moves the disk head in one direction, servicing requests along the way, before reversing direction.
 
 The purpose is to understand how these algorithms affect disk-head movement and storage request performance.
+
+
+## Dataset
+
+The project uses the Meta Tectonic storage traces (2023),
+associated with the Baleen dataset and hosted by Carnegie
+Mellon University's Parallel Data Laboratory.
+Dataset source:
+https://ftp.pdl.cmu.edu/pub/datasets/Baleen24/
+
+### Data Preparation
+The dataset will be processed using Python.
+- Keep read operations only.
+- Remove incomplete records.
+- Sort requests by time.
+- Select the first 1,000 requests.
+- Map storage block positions to simplified
+  cylinder numbers between 0 and 199.
+
+### Why This Dataset?
+The dataset provides recorded storage workloads that
+can be used to simulate realistic storage request
+patterns rather than relying entirely on random data.
+
+### Dataset Limitations
+The dataset does not provide actual physical disk
+cylinder positions or university student records.
+Therefore, the mapped cylinder positions are estimates
+used for simulation. The results represent comparisons within a simplified
+disk model and do not represent actual university computer performance.
+
+
