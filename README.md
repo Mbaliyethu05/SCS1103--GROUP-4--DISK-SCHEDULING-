@@ -19,7 +19,7 @@
 |Shalom Chihwenga |N02649597S |shalomc7 | Group leader and writer |
 | Tadiwa Manzunzo| N02645209Y |ManzunzoTadiwa| system designer|
 | Tafadzwa Chikuvire| N02651103C | tafadzwachikuvireg| Research|
-| Mbaliyethu B Ncube | N02421972V | Mbaliyethu05 | Research |
+| Mbaliyethu B Ncube | N02421972V | Mbaliyethu05 | Researcher |
 
 ## Research Question: 
 How can different hard disk scheduling algorithms affect the time taken to retrieve university information from a simulated disk?
