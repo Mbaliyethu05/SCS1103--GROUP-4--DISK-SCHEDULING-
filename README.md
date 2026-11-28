@@ -64,6 +64,23 @@ https://ftp.pdl.cmu.edu/pub/datasets/Baleen24/
 
 
 ## Methodology
+3. Design and Development:
+   Develop a Python-based disk scheduling simulator
+   that implements the three algorithms.
+
+4. Demonstration:
+   Run the simulator using storage request sequences
+   prepared from the selected dataset and generated
+   test workloads.
+
+5. Evaluation:
+   Compare the algorithms using performance measures
+   such as total head movement, average movement per
+   request, execution time and requests completed.
+
+6. Communication:
+   Present the findings through the research report,
+   GitHub repository and group presentation.
 ## Development tools
 ## System process
 The simulator follows this process:
