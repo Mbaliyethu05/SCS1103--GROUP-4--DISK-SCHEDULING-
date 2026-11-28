@@ -82,6 +82,7 @@ disk model and do not represent actual university computer performance.
 ## Testing Procedure
 ## Baseline and Success Criteria
 ## Evaluation Limitations
+## How to Run the Simulator
 
 
 
