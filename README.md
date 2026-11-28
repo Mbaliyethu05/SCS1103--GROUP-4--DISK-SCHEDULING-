@@ -61,6 +61,7 @@ https://ftp.pdl.cmu.edu/pub/datasets/Baleen24/
 
 
 ### Dataset Limitations
+
 The dataset does not provide actual physical disk
 cylinder positions or university student records.
 Therefore, the mapped cylinder positions are estimates
@@ -68,7 +69,7 @@ used for simulation.
 
 The results represent comparisons within a simplified
 disk model and do not represent actual university
-computer performance.  
+computer performance.
 
 ## Methodology
 3. Design and Development:
