@@ -48,5 +48,6 @@ This project focuses on three algorithms:
   closest to the current disk-head position.
 - SCAN: Moves the disk head in one direction, servicing
   requests along the way, before reversing direction.
+
 The purpose is to understand how these algorithms affect
 disk-head movement and storage request performance.
