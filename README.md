@@ -95,6 +95,16 @@ The simulator will be considered successful if:
 The algorithm with the lowest total head movement
 will be identified for each tested workload.
 ## Evaluation Limitations
+Execution time depends on the computer and its
+background processes.
+
+The simulator uses estimated cylinder positions
+rather than actual physical disk positions.
+
+Therefore, the findings represent performance
+within the simplified simulation model and cannot
+be treated as actual hard disk performance.
+
 ## How to Run the Simulator
 There are 2 files. Disk scheduling main and simulator. Simulator is the algorithms core. Main contains the GUIs and routings to Simulator.
 Now on to how it works:
