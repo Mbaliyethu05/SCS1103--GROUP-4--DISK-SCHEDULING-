@@ -75,4 +75,6 @@ Therefore, the mapped cylinder positions are estimates
 used for simulation. The results represent comparisons within a simplified
 disk model and do not represent actual university computer performance.
 
+## Methodology
+
 
