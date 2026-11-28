@@ -1,0 +1,314 @@
+import sys
+import csv
+import random
+from pathlib import Path
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QPainter, QPen, QBrush, QColor, QFont
+from PySide6.QtWidgets import (
+    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
+    QLabel, QLineEdit, QPushButton, QComboBox, QSpinBox, QTableWidget,
+    QTableWidgetItem, QHeaderView, QMessageBox, QFileDialog, QGroupBox,
+    QSplitter, QProgressBar, QFrame
+)
+from algorithms import run_all
+
+class DiskView(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setMinimumHeight(230)
+        self.disk_size = 200
+        self.requests = []
+        self.path = []
+        self.head = 50
+        self.position = 50
+        self.step = 0
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.advance)
+
+    def set_scene(self, disk_size, requests, path=None, head=None):
+        self.disk_size = disk_size
+        self.requests = list(requests)
+        self.path = list(path or [])
+        self.head = head if head is not None else self.head
+        self.position = self.head
+        self.step = 0
+        self.timer.stop()
+        self.update()
+
+    def play(self):
+        if len(self.path) > 1:
+            self.position = self.path[0]
+            self.step = 1
+            self.timer.start(20)
+
+    def advance(self):
+        if self.step >= len(self.path):
+            self.timer.stop()
+            return
+        target = self.path[self.step]
+        delta = target - self.position
+        if delta == 0:
+            self.step += 1
+        else:
+            self.position += max(-4, min(4, delta))
+            if self.position == target:
+                self.step += 1
+        self.update()
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        rect = self.rect().adjusted(24, 18, -24, -28)
+        left, right = rect.left() + 12, rect.right() - 12
+        y = rect.center().y()
+        p.setPen(QPen(QColor("#8b98a7"), 3))
+        p.drawLine(left, y, right, y)
+        p.setPen(QPen(QColor("#667085"), 1))
+        for value in (0, self.disk_size // 4, self.disk_size // 2,
+                      3 * self.disk_size // 4, self.disk_size - 1):
+            x = left + (right-left) * value / max(1, self.disk_size-1)
+            p.drawLine(int(x), y-8, int(x), y+8)
+            p.drawText(int(x)-15, y+25, str(value))
+        for req in self.requests:
+            x = left + (right-left) * req / max(1, self.disk_size-1)
+            p.setBrush(QBrush(QColor("#e69a36")))
+            p.setPen(Qt.NoPen)
+            p.drawEllipse(int(x)-5, y-5, 10, 10)
+        x = left + (right-left) * self.position / max(1, self.disk_size-1)
+        p.setBrush(QBrush(QColor("#2878d0")))
+        p.setPen(QPen(QColor("#174b83"), 1))
+        p.drawEllipse(int(x)-9, y-9, 18, 18)
+        p.setPen(QPen(QColor("#2878d0"), 1))
+        p.setFont(QFont("Arial", 9, QFont.Bold))
+        p.drawText(left, rect.top()+10, f"Head position: {self.position}")
+        p.end()
+
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Disk Scheduling Simulator | FCFS · SSTF · SCAN")
+        self.resize(1120, 780)
+        self.results = {}
+        self.requests = [98, 183, 37, 122, 14, 124, 65, 67]
+        self._build_ui()
+        self._refresh_scene()
+
+    def _build_ui(self):
+        central = QWidget()
+        self.setCentralWidget(central)
+        outer = QVBoxLayout(central)
+        title = QLabel("HARD DISK SCHEDULING SIMULATOR")
+        title.setStyleSheet("font-size:22px;font-weight:800;color:#16324f;")
+        subtitle = QLabel("Compare request order, head movement and waiting-time estimates under identical workloads.")
+        subtitle.setStyleSheet("color:#586779;")
+        outer.addWidget(title)
+        outer.addWidget(subtitle)
+
+        controls = QGroupBox("Simulation input")
+        grid = QGridLayout(controls)
+        grid.addWidget(QLabel("Request queue (comma-separated cylinders)"), 0, 0)
+        self.queue_edit = QLineEdit(", ".join(map(str, self.requests)))
+        grid.addWidget(self.queue_edit, 0, 1, 1, 5)
+        grid.addWidget(QLabel("Initial head"), 1, 0)
+        self.head_spin = QSpinBox()
+        self.head_spin.setRange(0, 199)
+        self.head_spin.setValue(53)
+        grid.addWidget(self.head_spin, 1, 1)
+        grid.addWidget(QLabel("Disk cylinders"), 1, 2)
+        self.disk_spin = QSpinBox()
+        self.disk_spin.setRange(2, 1000000)
+        self.disk_spin.setValue(200)
+        grid.addWidget(self.disk_spin, 1, 3)
+        grid.addWidget(QLabel("SCAN direction"), 1, 4)
+        self.direction = QComboBox()
+        self.direction.addItems(["right", "left"])
+        grid.addWidget(self.direction, 1, 5)
+
+        self.run_btn = QPushButton("Run comparison")
+        self.run_btn.clicked.connect(self.run_comparison)
+        self.load_btn = QPushButton("Load CSV dataset")
+        self.load_btn.clicked.connect(self.load_csv)
+        self.random_btn = QPushButton("Generate workload")
+        self.random_btn.clicked.connect(self.generate_workload)
+        self.reset_btn = QPushButton("Reset example")
+        self.reset_btn.clicked.connect(self.reset_example)
+        for col, button in enumerate((self.run_btn, self.load_btn, self.random_btn, self.reset_btn)):
+            grid.addWidget(button, 2, col)
+        outer.addWidget(controls)
+
+        split = QSplitter(Qt.Vertical)
+        top = QWidget()
+        top_layout = QVBoxLayout(top)
+        self.disk_view = DiskView()
+        top_layout.addWidget(QLabel("Disk cylinder map  |  orange = pending request  |  blue = disk head"))
+        top_layout.addWidget(self.disk_view)
+        anim_row = QHBoxLayout()
+        self.algorithm_choice = QComboBox()
+        self.algorithm_choice.addItems(["FCFS", "SSTF", "SCAN"])
+        self.play_btn = QPushButton("Animate selected algorithm")
+        self.play_btn.clicked.connect(self.animate_selected)
+        anim_row.addWidget(QLabel("Visualise:"))
+        anim_row.addWidget(self.algorithm_choice)
+        anim_row.addWidget(self.play_btn)
+        anim_row.addStretch()
+        top_layout.addLayout(anim_row)
+        split.addWidget(top)
+
+        bottom = QWidget()
+        bottom_layout = QVBoxLayout(bottom)
+        bottom_layout.addWidget(QLabel("Performance comparison"))
+        self.table = QTableWidget(0, 8)
+        self.table.setHorizontalHeaderLabels([
+            "Algorithm", "Service order", "Total movement", "Avg. seek distance",
+            "Avg. waiting", "Longest wait", "Execution (ms)", "Completed"
+        ])
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.setAlternatingRowColors(True)
+        bottom_layout.addWidget(self.table)
+        self.summary = QLabel("Run a comparison to populate the results.")
+        self.summary.setWordWrap(True)
+        self.summary.setStyleSheet("padding:10px;background:#eef4fa;border-radius:6px;color:#20364d;")
+        bottom_layout.addWidget(self.summary)
+        split.addWidget(bottom)
+        split.setSizes([310, 340])
+        outer.addWidget(split, 1)
+
+        note = QLabel(
+            "Model note: cylinders are numbered 0 to disk size − 1. Average/longest waiting values are "
+            "movement units before each request is served, assuming every request is queued at time zero. "
+            "They are comparative estimates, not measured milliseconds or real hardware seek times."
+        )
+        note.setWordWrap(True)
+        note.setStyleSheet("color:#6b7280;font-size:11px;padding:4px;")
+        outer.addWidget(note)
+        self.statusBar().showMessage("Ready")
+
+    def _parse_requests(self):
+        raw = self.queue_edit.text().strip()
+        if not raw:
+            return []
+        try:
+            return [int(part.strip()) for part in raw.split(",") if part.strip()]
+        except ValueError:
+            raise ValueError("Enter cylinder numbers separated by commas, for example: 45, 10, 90.")
+
+    def run_comparison(self):
+        try:
+            requests = self._parse_requests()
+            disk_size = self.disk_spin.value()
+            head = self.head_spin.value()
+            self.results = run_all(requests, head, disk_size, self.direction.currentText())
+        except Exception as exc:
+            QMessageBox.warning(self, "Invalid simulation input", str(exc))
+            return
+        self.requests = requests
+        self.table.setRowCount(0)
+        for name, result in self.results.items():
+            row = self.table.rowCount()
+            self.table.insertRow(row)
+            values = [
+                result.algorithm, " → ".join(map(str, result.order)),
+                str(result.total_movement), f"{result.average_movement:.2f}",
+                f"{result.average_wait:.2f}", str(result.longest_wait),
+                f"{result.execution_ms:.4f}", str(result.requests_completed)
+            ]
+            for col, value in enumerate(values):
+                item = QTableWidgetItem(value)
+                item.setFlags(item.flags() ^ Qt.ItemIsEditable)
+                self.table.setItem(row, col, item)
+        winner = min(self.results.values(), key=lambda r: r.total_movement) if self.results else None
+        if winner:
+            self.summary.setText(
+                f"Lowest total head movement in this workload: {winner.algorithm} "
+                f"({winner.total_movement} cylinders). Results depend on request order, "
+                f"initial head position and SCAN direction; no algorithm wins every workload."
+            )
+        self._refresh_scene()
+        self.statusBar().showMessage(f"Processed {len(requests)} requests with all three algorithms.")
+
+    def _refresh_scene(self):
+        try:
+            requests = self._parse_requests()
+        except ValueError:
+            requests = []
+        self.disk_view.set_scene(self.disk_spin.value(), requests, head=self.head_spin.value())
+
+    def animate_selected(self):
+        if not self.results:
+            self.run_comparison()
+        name = self.algorithm_choice.currentText()
+        if name in self.results:
+            result = self.results[name]
+            self.disk_view.set_scene(self.disk_spin.value(), self.requests,
+                                     result.path, self.head_spin.value())
+            self.disk_view.play()
+
+    def generate_workload(self):
+        count = 15
+        size = self.disk_spin.value()
+        self.queue_edit.setText(", ".join(str(random.randrange(size)) for _ in range(count)))
+        self.run_comparison()
+
+    def reset_example(self):
+        self.disk_spin.setValue(200)
+        self.head_spin.setValue(53)
+        self.direction.setCurrentText("right")
+        self.queue_edit.setText("98, 183, 37, 122, 14, 124, 65, 67")
+        self.run_comparison()
+
+    def load_csv(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Open request trace", "", "CSV files (*.csv);;All files (*)")
+        if not path:
+            return
+        try:
+            values = self._read_trace(path)
+            if not values:
+                raise ValueError("No usable read requests were found in this CSV.")
+            self.queue_edit.setText(", ".join(map(str, values)))
+            self.statusBar().showMessage(f"Loaded {len(values)} requests from {Path(path).name}")
+            self.run_comparison()
+        except Exception as exc:
+            QMessageBox.critical(self, "CSV import failed", str(exc))
+
+    def _read_trace(self, path):
+
+        with open(path, newline="", encoding="utf-8-sig") as handle:
+            reader = csv.DictReader(handle)
+            if not reader.fieldnames:
+                raise ValueError("CSV needs a header row.")
+            fields = {f.strip().lower(): f for f in reader.fieldnames}
+            direct = next((fields[k] for k in ("cylinder", "track", "request", "position") if k in fields), None)
+            offset = fields.get("io_offset")
+            op = fields.get("op_name")
+            raw = []
+            for row in reader:
+                if op and str(row.get(op, "")).strip().upper() != "GET":
+                    continue
+                key = direct or offset
+                if not key:
+                    raise ValueError("CSV must contain cylinder/track/request/position or io_offset.")
+                try:
+                    raw.append(int(float(row[key])))
+                except (ValueError, TypeError):
+                    continue
+                if len(raw) >= 1000:
+                    break
+        if not raw:
+            return []
+        disk_size = self.disk_spin.value()
+        if direct:
+            return [max(0, min(disk_size - 1, x)) for x in raw]
+        low, high = min(raw), max(raw)
+        if high == low:
+            return [0 for _ in raw]
+        return [round((x - low) * (disk_size - 1) / (high - low)) for x in raw]
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setStyle("Fusion")
+    window = MainWindow()
+    window.show()
+    sys.exit(app.exec())
