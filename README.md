@@ -123,6 +123,13 @@ within the simplified simulation model and cannot
 be treated as actual hard disk performance.
 
 ## Technologies used
+- Python 3 – Programming language.
+- Visual Studio Code – Development environment.
+- Pandas – Data preparation and processing.
+- Matplotlib – Data visualisation and graphs.
+- Git – Version control.
+- GitHub – Code hosting and group collaboration.
+- CSV – Storing and exporting simulation results.
 
 ## How to Run the Simulator
 There are 2 files. Disk scheduling main and simulator. Simulator is the algorithms core. Main contains the GUIs and routings to Simulator.
