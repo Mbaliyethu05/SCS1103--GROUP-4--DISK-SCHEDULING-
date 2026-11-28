@@ -90,6 +90,22 @@ The simulator follows this process:
 ## Evaluation
 ## Testing Procedure
 ## Baseline and Success Criteria
+FCFS serves as the baseline for comparing the
+performance of SSTF and SCAN.
+
+The simulator will be considered successful if:
+
+- All three algorithms execute correctly.
+- Calculated head movements match manually
+  verified examples.
+- All valid requests are processed successfully.
+- Performance results are recorded and compared
+  consistently.
+- The results clearly demonstrate the differences
+  between the three algorithms.
+
+The algorithm with the lowest total head movement
+will be identified for each tested workload.
 ## Evaluation Limitations
 ## How to Run the Simulator
 
