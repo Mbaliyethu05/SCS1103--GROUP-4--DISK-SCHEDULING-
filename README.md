@@ -108,6 +108,10 @@ The algorithm with the lowest total head movement
 will be identified for each tested workload.
 ## Evaluation Limitations
 ## How to Run the Simulator
+There are 2 files. Disk scheduling main and simulator. Simulator is the algorithms core. Main contains the GUIs and routings to Simulator.
+Now on to how it works:
+we copy both files into Pycharm or Any python environment which has a library for Pyside6.
+From there we go to our 'Main' file. in there we compile and run the code. we will have our GUI ready which offers animation for the disk scheduling algorithms and it also tests the movement of the disk head through multiple point.
 
 
 
