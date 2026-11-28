@@ -30,6 +30,23 @@ Objectives:
 - Run the algorithms on requests sequences taken from the Meta storage block traces (2023)
 - To evaluate and compare the algorithms using total head movement and average seek distance, using FCFS as the baseline, and identify which algorithm performs best under the tested workloads
 
-## Individual Contributions
+## Operating System Concept
 
-Added the research question and the first objective
+This project is based on Disk Scheduling, which is part
+of Input/Output (I/O) Management in an Operating System.
+
+Disk scheduling is the process of deciding the order in
+which disk I/O requests are serviced. When several
+programs request information from a hard disk, the
+operating system uses disk scheduling algorithms to
+determine which request should be handled first.
+
+This project focuses on three algorithms:
+- First Come First Served (FCFS): Processes requests
+  in the order they arrive.
+- Shortest Seek Time First (SSTF): Processes the request
+  closest to the current disk-head position.
+- SCAN: Moves the disk head in one direction, servicing
+  requests along the way, before reversing direction.
+The purpose is to understand how these algorithms affect
+disk-head movement and storage request performance.
