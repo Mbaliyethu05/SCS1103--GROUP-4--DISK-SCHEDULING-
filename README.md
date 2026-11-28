@@ -122,6 +122,8 @@ Therefore, the findings represent performance
 within the simplified simulation model and cannot
 be treated as actual hard disk performance.
 
+## Technologies used
+
 ## How to Run the Simulator
 There are 2 files. Disk scheduling main and simulator. Simulator is the algorithms core. Main contains the GUIs and routings to Simulator.
 Now on to how it works:
