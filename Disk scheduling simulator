@@ -1,0 +1,112 @@
+from dataclasses import dataclass
+from time import perf_counter
+from typing import List, Dict, Any
+
+
+@dataclass
+class SimulationResult:
+    algorithm: str
+    order: List[int]
+    path: List[int]
+    distances: List[int]
+    total_movement: int
+    average_movement: float
+    average_wait: float
+    longest_wait: int
+    requests_completed: int
+    execution_ms: float
+    throughput: float
+
+
+def _measure(name: str, requests: List[int], head: int, disk_size: int,
+             direction: str, service_order: List[int], travel_path: List[int]) -> SimulationResult:
+    start = perf_counter()
+    current = head
+    distances = []
+    for request in service_order:
+        distances.append(abs(current - request))
+        current = request
+    # The route includes SCAN's boundary sweep. Count that travel in the
+    # waiting estimate for requests served after the sweep.
+    cumulative_waits = []
+    travelled = 0
+    next_request = 0
+    for previous, position in zip(travel_path, travel_path[1:]):
+        travelled += abs(position - previous)
+        if next_request < len(service_order) and position == service_order[next_request]:
+            cumulative_waits.append(travelled - abs(position - previous))
+            next_request += 1
+    path_movement = travelled
+    # The travel path is authoritative for total movement; per-request distances
+    # remain useful for average seek distance and waiting-time calculations.
+    execution_ms = (perf_counter() - start) * 1000
+    count = len(requests)
+    total_wait = sum(cumulative_waits)
+    return SimulationResult(
+        algorithm=name,
+        order=service_order[:],
+        path=travel_path[:],
+        distances=distances,
+        total_movement=path_movement,
+        average_movement=(sum(distances) / count) if count else 0.0,
+        average_wait=(total_wait / count) if count else 0.0,
+        longest_wait=max(cumulative_waits, default=0),
+        requests_completed=count,
+        execution_ms=execution_ms,
+        throughput=(count / (path_movement if path_movement else 1)),
+    )
+
+
+def fcfs(requests: List[int], head: int, disk_size: int, direction: str = "right") -> SimulationResult:
+    path = [head] + list(requests)
+    return _measure("FCFS", requests, head, disk_size, direction, list(requests), path)
+
+
+def sstf(requests: List[int], head: int, disk_size: int, direction: str = "right") -> SimulationResult:
+    pending = list(enumerate(requests))
+    current = head
+    order = []
+    while pending:
+        # Stable tie-break: earlier input request wins when distances match.
+        index, value = min(pending, key=lambda item: (abs(item[1] - current), item[0]))
+        order.append(value)
+        pending.remove((index, value))
+        current = value
+    path = [head] + order
+    return _measure("SSTF", requests, head, disk_size, direction, order, path)
+
+
+def scan(requests: List[int], head: int, disk_size: int, direction: str = "right") -> SimulationResult:
+    left = sorted(x for x in requests if x < head)
+    right = sorted(x for x in requests if x >= head)
+    if direction.lower() == "right":
+        order = right + list(reversed(left))
+        path = [head] + right
+        if left:
+            if path[-1] != disk_size - 1:
+                path.append(disk_size - 1)
+            path += list(reversed(left))
+    else:
+        order = list(reversed(left)) + right
+        path = [head] + list(reversed(left))
+        if right:
+            if path[-1] != 0:
+                path.append(0)
+            path += right
+    # If there are no requests on the initial side, SCAN does not need to
+    # travel to the boundary before serving requests on the other side.
+    return _measure("SCAN", requests, head, disk_size, direction, order, path)
+
+
+def run_all(requests: List[int], head: int, disk_size: int, direction: str = "right") -> Dict[str, SimulationResult]:
+    if disk_size < 2:
+        raise ValueError("Disk size must be at least 2 cylinders.")
+    if not 0 <= head < disk_size:
+        raise ValueError(f"Initial head must be between 0 and {disk_size - 1}.")
+    if any(not 0 <= x < disk_size for x in requests):
+        raise ValueError(f"Every request must be between 0 and {disk_size - 1}.")
+    return {
+        "FCFS": fcfs(requests, head, disk_size, direction),
+        "SSTF": sstf(requests, head, disk_size, direction),
+        "SCAN": scan(requests, head, disk_size, direction),
+    }
