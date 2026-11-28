@@ -2,7 +2,7 @@
 # GROUP 4 CONTRIBUTIONS
 
 ## SCS1103 Group Project
-
+n
 | Member | Student Number | GitHub Username | Role |
 |---|---|---|---|
 | Solomon Chikwavarara | n02648532w| solomonchikwavarara25-cloud | project manager,testing and evaluation,presenter|
