@@ -26,8 +26,9 @@ Research Question: How can different hard disk scheduling algorithms affect the 
 Aim: To build a small simulator that compares hard disk scheduling algorithms using requests for university information
 
 Objectives:
-- Implement the First Come First Served (FCFS), Shortest Seek Time First (SSTF) disk scheduling algorithms in a simulator
+- Implement the First Come First Served (FCFS), Shortest Seek Time First (SSTF) and SCAN disk scheduling algorithms in a simulator
 - Run the algorithms on requests sequences taken from the Meta storage block traces (2023)
+- To evaluate and compare the algorithms using total head movement and average seek distance, using FCFS as the baseline, and identify which algorithm performs best under the tested workloads
 
 ## Individual Contributions
 
