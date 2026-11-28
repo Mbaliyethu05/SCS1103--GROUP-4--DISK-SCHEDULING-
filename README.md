@@ -17,7 +17,7 @@
 | Kaopesh Chikwature | N02651006M | kaopesh7 | Research and Analysis |
 | Sheunopa Chitauro | N02645487G | SheunopaChitauro | Programmer and system designing |
 |Shalom Chihwenga |N02649597S |shalomc7 | Group leader and writer |
-| to be filled| to be filled |to be filled | system designer|
+| Tadiwa Manzunzo| N02645209Y |ManzunzoTadiwa| system designer|
 | Tafadzwa Chikuvire| N02651103C | tafadzwachikuvireg| Research|
 | Member 4 | To be filled | To be filled | Programmer |
 
@@ -78,6 +78,15 @@ disk model and do not represent actual university computer performance.
 ## Methodology
 ## Development tools
 ## System process
+The simulator follows this process:
+
+1. Load disk requests.
+2. Prepare and clean the data.
+3. Set the initial disk-head position.
+4. Select a scheduling algorithm.
+5. Process the requests.
+6. Calculate performance measurements.
+7. Display comparison tables and graphs.
 ## Evaluation
 ## Testing Procedure
 ## Baseline and Success Criteria
