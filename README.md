@@ -21,9 +21,11 @@
 | Tafadzwa Chikuvire| N02651103C | tafadzwachikuvireg| Research|
 | Member 4 | To be filled | To be filled | Programmer |
 
-## Research Question: How can different hard disk scheduling algorithms affect the time taken to retrieve university information from a simulated disk?
+## Research Question: 
+How can different hard disk scheduling algorithms affect the time taken to retrieve university information from a simulated disk?
 
-## Aim: To build a small simulator that compares hard disk scheduling algorithms using requests for university information
+## Aim: 
+To build a small simulator that compares hard disk scheduling algorithms using requests for university information
 
 ## Objectives:
 - Implement the First Come First Served (FCFS), Shortest Seek Time First (SSTF) and SCAN disk scheduling algorithms in a simulator
